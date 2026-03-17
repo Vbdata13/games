@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "crossword-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/cyberpunkvb/Desktop/Vibe coding/Games/crossword", "-l", "3006", "--no-clipboard"],
+      "port": 3006
+    },
+    {
+      "name": "personal-site-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/cyberpunkvb/Desktop/Vibe coding/Personal-Site", "-l", "3007", "--no-clipboard"],
+      "port": 3007
+    }
+  ]
+}

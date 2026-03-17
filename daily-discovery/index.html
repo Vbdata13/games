@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Discovery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16162a 100%);
+            border-bottom: 1px solid #2a2a4a;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        /* ── Mobile toggle button (hidden on desktop) ── */
+        .mobile-panel-toggle {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 400;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #7c3aed;
+            border: 2px solid #a78bfa;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 28px;
+            background: #2a2a4a;
+        }
+
+        .daily-goal {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0;
+            background: none;
+            border: none;
+        }
+
+        .daily-goal .goal-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #7c7c9a;
+        }
+
+        .daily-goal .goal-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            background: linear-gradient(135deg, #2a1a3e, #1a2a3e);
+            border: 1.5px solid #fbbf24;
+            border-radius: 10px;
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.15);
+        }
+
+        .daily-goal .goal-emoji {
+            font-size: 1.3rem;
+        }
+
+        .daily-goal .goal-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fbbf24;
+        }
+
+        .daily-goal .goal-hint {
+            font-size: 0.72rem;
+            color: #7c7c9a;
+            font-style: italic;
+        }
+
+        /* ── Layout ── */
+        .app {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 340px;
+            background: #13132a;
+            border-right: 1px solid #2a2a4a;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 16px 18px 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #7c7c9a;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .sidebar-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 10px;
+        }
+
+        .sidebar-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            background: #1e1e36;
+            border: 1px solid #2e2e50;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: grab;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar-chip:hover {
+            background: #28284a;
+            border-color: #4a4a70;
+            transform: translateY(-1px);
+        }
+
+        .sidebar-chip:active {
+            cursor: grabbing;
+        }
+
+        .sidebar-chip .emoji {
+            font-size: 1.15rem;
+        }
+
+        .sidebar-chip.new-discovery {
+            animation: sidebarGlow 0.6s ease-out;
+        }
+
+        @keyframes sidebarGlow {
+            0% { box-shadow: 0 0 16px rgba(167, 139, 250, 0.6); transform: scale(1.06); }
+            100% { box-shadow: none; transform: scale(1); }
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #2a2a4a;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-stats {
+            font-size: 0.75rem;
+            color: #7c7c9a;
+            display: flex;
+            gap: 14px;
+        }
+
+        .sidebar-stats span {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        .clear-canvas-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            background: #1e1e36;
+            border: 1px solid #3a2a2a;
+            border-radius: 8px;
+            color: #f87171;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .clear-canvas-btn:hover {
+            background: #2d1a1a;
+            border-color: #5c2a2a;
+        }
+
+        .clear-canvas-btn .clear-icon {
+            font-size: 0.85rem;
+        }
+
+        /* ── Sidebar drag ghost ── */
+        .drag-ghost {
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 22px 10px;
+            background: #1c1c38;
+            border: 1.5px solid #a78bfa;
+            border-radius: 14px;
+            z-index: 2000;
+            pointer-events: none;
+            opacity: 0.9;
+            box-shadow: 0 8px 30px rgba(100, 80, 200, 0.35);
+            transform: translate(-50%, -50%) scale(1.05);
+            white-space: nowrap;
+        }
+
+        .drag-ghost .chip-emoji {
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        .drag-ghost .chip-name {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            color: #a0a0c0;
+            font-weight: 500;
+        }
+
+        /* ── Canvas ── */
+        .canvas {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: #0d0d1a;
+            background-image: radial-gradient(circle, #1a1a30 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .canvas-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #2a2a44;
+            font-size: 0.9rem;
+            pointer-events: none;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* ── Canvas Chips (draggable elements on canvas) ── */
+        .canvas-chip {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 22px 10px;
+            background: #1c1c38;
+            border: 1.5px solid #3a3a5c;
+            border-radius: 14px;
+            cursor: grab;
+            z-index: 1;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .canvas-chip:hover {
+            border-color: #5a5a80;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .canvas-chip.dragging {
+            cursor: grabbing;
+            z-index: 1000 !important;
+            box-shadow: 0 8px 30px rgba(100, 80, 200, 0.35);
+            border-color: #a78bfa;
+            transform: scale(1.08);
+            transition: box-shadow 0.1s ease, border-color 0.1s ease;
+        }
+
+        .canvas-chip.overlap-target {
+            border-color: #fbbf24;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .canvas-chip .chip-emoji {
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        .canvas-chip .chip-name {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            color: #a0a0c0;
+            font-weight: 500;
+        }
+
+        /* Merging animation */
+        .canvas-chip.merging {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: scale(0.3);
+            pointer-events: none;
+        }
+
+        /* Loading spinner on canvas */
+        .merge-spinner {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .merge-spinner .spinner-ring {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #2a2a4a;
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .merge-spinner .spinner-text {
+            font-size: 0.7rem;
+            color: #7c7c9a;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* New chip pop-in */
+        .canvas-chip.pop-in {
+            animation: chipPopIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes chipPopIn {
+            0% { opacity: 0; transform: scale(0.2); }
+            60% { opacity: 1; transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #2d1a1a;
+            border: 1px solid #5c2a2a;
+            color: #f87171;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            transition: transform 0.3s ease;
+            z-index: 500;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ── Goal Complete Modal ── */
+        .goal-complete-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .goal-complete-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .goal-complete-card {
+            background: #1a1a2e;
+            border: 1px solid #3a3a5c;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 360px;
+        }
+
+        .goal-complete-card .trophy {
+            font-size: 3rem;
+            margin-bottom: 14px;
+        }
+
+        .goal-complete-card h2 {
+            color: #a78bfa;
+            margin-bottom: 8px;
+        }
+
+        .goal-complete-card p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .goal-complete-card button {
+            padding: 10px 30px;
+            background: #7c3aed;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .goal-complete-card button:hover {
+            background: #6d28d9;
+        }
+
+        /* ── Scrollbar ── */
+        .sidebar-items::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-items::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-items::-webkit-scrollbar-thumb {
+            background: #2a2a4a;
+            border-radius: 3px;
+        }
+
+        /* ═══════════════════════════════════════
+           MOBILE RESPONSIVE
+           ═══════════════════════════════════════ */
+        @media (max-width: 700px) {
+            header {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px 12px;
+            }
+
+            header h1 {
+                font-size: 1rem;
+            }
+
+            .header-divider {
+                display: none;
+            }
+
+            .daily-goal {
+                gap: 6px;
+            }
+
+            .daily-goal .goal-chip {
+                padding: 5px 12px;
+            }
+
+            .daily-goal .goal-emoji {
+                font-size: 1.1rem;
+            }
+
+            .daily-goal .goal-name {
+                font-size: 0.85rem;
+            }
+
+            .daily-goal .goal-hint {
+                display: none;
+            }
+
+            .app {
+                flex-direction: column-reverse;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 42vh;
+                border-right: none;
+                border-top: 1px solid #2a2a4a;
+                transition: max-height 0.3s ease, opacity 0.3s ease;
+                overflow: hidden;
+            }
+
+            .sidebar.collapsed {
+                max-height: 0;
+                opacity: 0;
+                pointer-events: none;
+                border-top: none;
+            }
+
+            .sidebar-header {
+                padding: 10px 14px 8px;
+            }
+
+            .sidebar-items {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .sidebar-chip {
+                padding: 6px 10px;
+                font-size: 0.82rem;
+            }
+
+            .sidebar-chip .emoji {
+                font-size: 1rem;
+            }
+
+            .sidebar-footer {
+                padding: 8px 12px;
+            }
+
+            .mobile-panel-toggle {
+                display: flex;
+            }
+
+            .canvas-chip {
+                padding: 10px 16px 8px;
+            }
+
+            .canvas-chip .chip-emoji {
+                font-size: 1.8rem;
+            }
+
+            .canvas-chip .chip-name {
+                font-size: 0.75rem;
+            }
+
+            .drag-ghost .chip-emoji {
+                font-size: 1.8rem;
+            }
+
+            .drag-ghost .chip-name {
+                font-size: 0.75rem;
+            }
+
+            .goal-complete-card {
+                margin: 20px;
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+    <h1>DAILY DISCOVERY</h1>
+    <div class="header-divider"></div>
+    <div class="daily-goal">
+        <span class="goal-label">Today's Goal</span>
+        <div class="goal-chip">
+            <span class="goal-emoji" id="goal-emoji">❓</span>
+            <span class="goal-name" id="goal-name">???</span>
+        </div>
+        <span class="goal-hint" id="goal-hint"></span>
+    </div>
+</header>
+
+<!-- ── App Layout ── -->
+<div class="app">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">Discovered Elements</div>
+        <div class="sidebar-items" id="sidebar-items"></div>
+        <div class="sidebar-footer">
+            <div class="sidebar-stats">
+                <div>Discovered: <span id="count">4</span></div>
+                <div>Combos: <span id="combo-count">0</span></div>
+            </div>
+            <button class="clear-canvas-btn" onclick="clearCanvas()">
+                <span class="clear-icon">🗑️</span> Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Freeform Canvas -->
+    <div class="canvas" id="canvas">
+        <div class="canvas-hint" id="canvas-hint">
+            Drag elements from the sidebar onto the canvas<br><br>
+            Drop one element onto another to combine
+        </div>
+    </div>
+
+</div>
+
+<!-- Mobile panel toggle -->
+<button class="mobile-panel-toggle" id="mobile-toggle" onclick="toggleMobilePanel()">📦</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Goal complete overlay -->
+<div class="goal-complete-overlay" id="goal-overlay">
+    <div class="goal-complete-card">
+        <div class="trophy">🏆</div>
+        <h2>Goal Complete!</h2>
+        <p id="goal-msg">You discovered today's element!</p>
+        <p id="goal-streak" style="color: #fbbf24; font-size: 0.8rem; margin-bottom: 16px;"></p>
+        <button onclick="closeGoalOverlay()">Next Goal →</button>
+    </div>
+</div>
+
+<script>
+// API key is stored server-side in Vercel environment variables
+// No key needed in the frontend!
+
+// ── State ──
+const BASE_ELEMENTS = [
+    { name: "Fire",  emoji: "🔥" },
+    { name: "Water", emoji: "💧" },
+    { name: "Earth", emoji: "🪨" },
+    { name: "Air",   emoji: "🌬️" },
+];
+
+let discovered = [...BASE_ELEMENTS];
+let canvasChips = [];   // { id, name, emoji, x, y, el }
+let chipIdCounter = 0;
+let comboCount = 0;
+let dailyGoal = null;
+let goalReached = false;
+let goalsCompleted = 0;
+let isCombining = false;
+
+// Drag state — canvas chips
+let dragChip = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let currentOverlapTarget = null;
+
+// Drag state — sidebar drag-to-canvas
+let sidebarDrag = null; // { name, emoji, ghostEl }
+
+// ── Daily Goal ──
+const DAILY_GOALS = [
+    { name: "Steam",     emoji: "♨️",  hint: "Hot water rises..." },
+    { name: "Lava",      emoji: "🌋",  hint: "Earth meets inferno..." },
+    { name: "Storm",     emoji: "⛈️",  hint: "Wind and water collide..." },
+    { name: "Mud",       emoji: "🟤",  hint: "Earth gets wet..." },
+    { name: "Dust",      emoji: "💨",  hint: "Earth dries out in the wind..." },
+    { name: "Ice",       emoji: "🧊",  hint: "Water chills down..." },
+    { name: "Lightning", emoji: "⚡",  hint: "Energy in the sky..." },
+    { name: "Volcano",   emoji: "🌋",  hint: "Fire under the earth..." },
+    { name: "Rain",      emoji: "🌧️",  hint: "Water from the sky..." },
+    { name: "Glass",     emoji: "🪟",  hint: "Sand meets extreme heat..." },
+    { name: "Plant",     emoji: "🌱",  hint: "Life sprouts from the ground..." },
+    { name: "Metal",     emoji: "⚙️",  hint: "Earth is forged in fire..." },
+    { name: "Cloud",     emoji: "☁️",  hint: "Water floats on air..." },
+    { name: "Sand",      emoji: "🏖️",  hint: "Earth wears down..." },
+];
+
+function getTodaysGoal(offset = 0) {
+    const today = new Date();
+    const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    return DAILY_GOALS[(seed + offset) % DAILY_GOALS.length];
+}
+
+function advanceToNextGoal() {
+    goalsCompleted++;
+    goalReached = false;
+    dailyGoal = getTodaysGoal(goalsCompleted);
+
+    // Skip goals we've already discovered
+    let attempts = 0;
+    while (
+        discovered.some(d => d.name.toLowerCase() === dailyGoal.name.toLowerCase()) &&
+        attempts < DAILY_GOALS.length
+    ) {
+        goalsCompleted++;
+        dailyGoal = getTodaysGoal(goalsCompleted);
+        attempts++;
+    }
+
+    document.getElementById("goal-emoji").textContent = dailyGoal.emoji;
+    document.getElementById("goal-name").textContent = dailyGoal.name;
+    document.getElementById("goal-hint").textContent = dailyGoal.hint;
+}
+
+// ═════════════════════════════════════════
+//  INIT
+// ═════════════════════════════════════════
+function init() {
+    dailyGoal = getTodaysGoal();
+    document.getElementById("goal-emoji").textContent = dailyGoal.emoji;
+    document.getElementById("goal-name").textContent = dailyGoal.name;
+    document.getElementById("goal-hint").textContent = dailyGoal.hint;
+
+    renderSidebar();
+    updateStats();
+
+    // On mobile, start with sidebar visible (so user sees elements)
+    // They can collapse it after dragging elements onto canvas
+    if (window.innerWidth <= 700) {
+        document.querySelector(".sidebar").classList.remove("collapsed");
+        document.getElementById("mobile-toggle").textContent = "✕";
+    }
+
+    // Canvas starts empty — player drags elements from sidebar
+
+    // Set up global mouse listeners for drag
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
+
+    // Touch support
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    document.addEventListener("touchend", onTouchEnd);
+    document.addEventListener("touchcancel", onTouchEnd);
+}
+
+// ── Mobile panel toggle ──
+function toggleMobilePanel() {
+    const sidebar = document.querySelector(".sidebar");
+    const btn = document.getElementById("mobile-toggle");
+    sidebar.classList.toggle("collapsed");
+    btn.textContent = sidebar.classList.contains("collapsed") ? "📦" : "✕";
+}
+
+// ── Touch → Mouse adapter ──
+function touchToMouseCoords(touch) {
+    return { clientX: touch.clientX, clientY: touch.clientY, preventDefault: () => {} };
+}
+
+// ═════════════════════════════════════════
+//  SIDEBAR
+// ═════════════════════════════════════════
+function renderSidebar() {
+    const container = document.getElementById("sidebar-items");
+    container.innerHTML = "";
+    discovered.forEach((el) => {
+        const chip = document.createElement("div");
+        chip.className = "sidebar-chip";
+        chip.innerHTML = `<span class="emoji">${el.emoji}</span><span>${el.name}</span>`;
+
+        // Start drag from sidebar (mouse)
+        chip.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            startSidebarDrag(el, e);
+        });
+
+        // Start drag from sidebar (touch)
+        chip.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            startSidebarDrag(el, touchToMouseCoords(touch));
+        }, { passive: false });
+
+        container.appendChild(chip);
+    });
+}
+
+// ── Sidebar → Canvas drag system ──
+function startSidebarDrag(el, e) {
+    if (isCombining) return;
+
+    // Create a floating ghost element that follows the mouse
+    const ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.innerHTML = `
+        <span class="chip-emoji">${el.emoji}</span>
+        <span class="chip-name">${el.name}</span>
+    `;
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+    document.body.appendChild(ghost);
+
+    sidebarDrag = { name: el.name, emoji: el.emoji, ghostEl: ghost };
+}
+
+function updateStats() {
+    document.getElementById("count").textContent = discovered.length;
+    document.getElementById("combo-count").textContent = comboCount;
+}
+
+function hideCanvasHint() {
+    const hint = document.getElementById("canvas-hint");
+    if (hint) hint.style.display = "none";
+}
+
+function clearCanvas() {
+    if (isCombining) return;
+    // Remove all chips from canvas
+    while (canvasChips.length > 0) {
+        const chip = canvasChips.pop();
+        chip.el.remove();
+    }
+    // Show hint again
+    const hint = document.getElementById("canvas-hint");
+    if (hint) hint.style.display = "";
+    playSound("clear");
+}
+
+// ═════════════════════════════════════════
+//  CANVAS CHIPS
+// ═════════════════════════════════════════
+function spawnCanvasChip(name, emoji, x, y, animate = false) {
+    const canvas = document.getElementById("canvas");
+    const id = chipIdCounter++;
+
+    const el = document.createElement("div");
+    el.className = "canvas-chip" + (animate ? " pop-in" : "");
+    el.dataset.chipId = id;
+    el.innerHTML = `
+        <span class="chip-emoji">${emoji}</span>
+        <span class="chip-name">${name}</span>
+    `;
+
+    // Center the chip on x, y
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.transform = "translate(-50%, -50%)";
+
+    // Mouse down → start drag
+    el.addEventListener("mousedown", (e) => onChipMouseDown(e, id));
+
+    // Touch start → start drag
+    el.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        onChipMouseDown(touchToMouseCoords(touch), id);
+    }, { passive: false });
+
+    // Double-click → remove from canvas
+    el.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        removeCanvasChip(id);
+    });
+
+    // Double-tap → remove from canvas (mobile)
+    let lastTapTime = 0;
+    el.addEventListener("touchend", (e) => {
+        const now = Date.now();
+        if (now - lastTapTime < 300) {
+            e.preventDefault();
+            removeCanvasChip(id);
+        }
+        lastTapTime = now;
+    });
+
+    canvas.appendChild(el);
+
+    const chipData = { id, name, emoji, x, y, el };
+    canvasChips.push(chipData);
+
+    hideCanvasHint();
+    if (animate) playSound("drop");
+    return chipData;
+}
+
+function removeCanvasChip(id) {
+    const idx = canvasChips.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    const chip = canvasChips[idx];
+    chip.el.remove();
+    canvasChips.splice(idx, 1);
+}
+
+function getChipById(id) {
+    return canvasChips.find(c => c.id === id);
+}
+
+// ═════════════════════════════════════════
+//  DRAG & DROP
+// ═════════════════════════════════════════
+let maxZ = 10;
+
+function onChipMouseDown(e, chipId) {
+    if (isCombining) return;
+    e.preventDefault();
+
+    const chip = getChipById(chipId);
+    if (!chip) return;
+
+    dragChip = chip;
+    maxZ++;
+    chip.el.style.zIndex = maxZ;
+    chip.el.classList.add("dragging");
+
+    // Calculate offset from chip center
+    const rect = chip.el.getBoundingClientRect();
+    const chipCenterX = rect.left + rect.width / 2;
+    const chipCenterY = rect.top + rect.height / 2;
+    dragOffsetX = e.clientX - chipCenterX;
+    dragOffsetY = e.clientY - chipCenterY;
+}
+
+function onMouseMove(e) {
+    // ── Sidebar ghost drag ──
+    if (sidebarDrag) {
+        sidebarDrag.ghostEl.style.left = `${e.clientX}px`;
+        sidebarDrag.ghostEl.style.top = `${e.clientY}px`;
+
+        // Highlight canvas chip under ghost for direct combine
+        if (sidebarDrag.overlapTarget) {
+            sidebarDrag.overlapTarget.el.classList.remove("overlap-target");
+            sidebarDrag.overlapTarget = null;
+        }
+        const ghostRect = sidebarDrag.ghostEl.getBoundingClientRect();
+        for (const chip of canvasChips) {
+            const chipRect = chip.el.getBoundingClientRect();
+            const ox = Math.max(0, Math.min(ghostRect.right, chipRect.right) - Math.max(ghostRect.left, chipRect.left));
+            const oy = Math.max(0, Math.min(ghostRect.bottom, chipRect.bottom) - Math.max(ghostRect.top, chipRect.top));
+            if (ox * oy > 400) {
+                sidebarDrag.overlapTarget = chip;
+                chip.el.classList.add("overlap-target");
+                break;
+            }
+        }
+        return;
+    }
+
+    // ── Canvas chip drag ──
+    if (!dragChip) return;
+
+    const canvas = document.getElementById("canvas");
+    const canvasRect = canvas.getBoundingClientRect();
+
+    // New position relative to canvas
+    const newX = e.clientX - canvasRect.left - dragOffsetX;
+    const newY = e.clientY - canvasRect.top - dragOffsetY;
+
+    // Clamp to canvas bounds
+    const clampedX = Math.max(30, Math.min(canvasRect.width - 30, newX));
+    const clampedY = Math.max(30, Math.min(canvasRect.height - 30, newY));
+
+    dragChip.x = clampedX;
+    dragChip.y = clampedY;
+    dragChip.el.style.left = `${clampedX}px`;
+    dragChip.el.style.top = `${clampedY}px`;
+
+    // Check for overlapping chips
+    checkOverlap();
+}
+
+function onMouseUp(e) {
+    // ── Sidebar ghost drop ──
+    if (sidebarDrag) {
+        const canvas = document.getElementById("canvas");
+        const canvasRect = canvas.getBoundingClientRect();
+        const target = sidebarDrag.overlapTarget;
+
+        // Clean up highlight
+        if (target) {
+            target.el.classList.remove("overlap-target");
+        }
+
+        const droppedOnCanvas =
+            e.clientX >= canvasRect.left &&
+            e.clientX <= canvasRect.right &&
+            e.clientY >= canvasRect.top &&
+            e.clientY <= canvasRect.bottom;
+
+        if (droppedOnCanvas && target && !isCombining) {
+            // Dropped directly onto a canvas chip → combine!
+            const x = e.clientX - canvasRect.left;
+            const y = e.clientY - canvasRect.top;
+            const tempChip = spawnCanvasChip(sidebarDrag.name, sidebarDrag.emoji, x, y, false);
+
+            // Remove ghost then trigger combine
+            sidebarDrag.ghostEl.remove();
+            sidebarDrag = null;
+            triggerCombine(tempChip, target);
+        } else if (droppedOnCanvas) {
+            // Dropped on empty canvas → just place it
+            const x = e.clientX - canvasRect.left;
+            const y = e.clientY - canvasRect.top;
+            spawnCanvasChip(sidebarDrag.name, sidebarDrag.emoji, x, y, true);
+            sidebarDrag.ghostEl.remove();
+            sidebarDrag = null;
+        } else {
+            // Dropped outside canvas → cancel
+            sidebarDrag.ghostEl.remove();
+            sidebarDrag = null;
+        }
+        return;
+    }
+
+    // ── Canvas chip drop ──
+    if (!dragChip) return;
+
+    dragChip.el.classList.remove("dragging");
+
+    // If overlapping another chip → combine
+    if (currentOverlapTarget) {
+        const target = currentOverlapTarget;
+        currentOverlapTarget.el.classList.remove("overlap-target");
+        currentOverlapTarget = null;
+
+        const source = dragChip;
+        dragChip = null;
+        triggerCombine(source, target);
+    } else {
+        dragChip = null;
+    }
+}
+
+// ── Touch handlers ──
+function onTouchMove(e) {
+    if (dragChip || sidebarDrag) {
+        e.preventDefault(); // Prevent scrolling while dragging
+    }
+    const touch = e.touches[0];
+    if (touch) onMouseMove(touchToMouseCoords(touch));
+}
+
+function onTouchEnd(e) {
+    // Use changedTouches for the final position
+    const touch = e.changedTouches ? e.changedTouches[0] : null;
+    if (touch) {
+        onMouseUp(touchToMouseCoords(touch));
+    } else {
+        onMouseUp({ clientX: 0, clientY: 0 });
+    }
+}
+
+function checkOverlap() {
+    if (!dragChip) return;
+
+    // Clear previous target
+    if (currentOverlapTarget) {
+        currentOverlapTarget.el.classList.remove("overlap-target");
+        currentOverlapTarget = null;
+    }
+
+    const dragRect = dragChip.el.getBoundingClientRect();
+    let bestOverlap = 0;
+    let bestChip = null;
+
+    for (const chip of canvasChips) {
+        if (chip.id === dragChip.id) continue;
+
+        const chipRect = chip.el.getBoundingClientRect();
+
+        // Calculate overlap area
+        const overlapX = Math.max(0, Math.min(dragRect.right, chipRect.right) - Math.max(dragRect.left, chipRect.left));
+        const overlapY = Math.max(0, Math.min(dragRect.bottom, chipRect.bottom) - Math.max(dragRect.top, chipRect.top));
+        const overlapArea = overlapX * overlapY;
+
+        if (overlapArea > bestOverlap) {
+            bestOverlap = overlapArea;
+            bestChip = chip;
+        }
+    }
+
+    // Need at least 30% overlap of the smaller chip
+    if (bestChip && bestOverlap > 400) {
+        currentOverlapTarget = bestChip;
+        bestChip.el.classList.add("overlap-target");
+    }
+}
+
+// ═════════════════════════════════════════
+//  COMBINE
+// ═════════════════════════════════════════
+async function triggerCombine(chipA, chipB) {
+    if (isCombining) return;
+    isCombining = true;
+
+    const canvas = document.getElementById("canvas");
+
+    // Calculate midpoint
+    const midX = (chipA.x + chipB.x) / 2;
+    const midY = (chipA.y + chipB.y) / 2;
+
+    playSound("merge");
+
+    // Animate both chips shrinking to midpoint
+    chipA.el.style.left = `${midX}px`;
+    chipA.el.style.top = `${midY}px`;
+    chipA.el.classList.add("merging");
+
+    chipB.el.style.left = `${midX}px`;
+    chipB.el.style.top = `${midY}px`;
+    chipB.el.classList.add("merging");
+
+    // Show spinner at midpoint
+    const spinner = document.createElement("div");
+    spinner.className = "merge-spinner";
+    spinner.style.left = `${midX}px`;
+    spinner.style.top = `${midY}px`;
+    spinner.style.transform = "translate(-50%, -50%)";
+    spinner.innerHTML = `
+        <div class="spinner-ring"></div>
+        <div class="spinner-text">Discovering...</div>
+    `;
+    canvas.appendChild(spinner);
+
+    // Wait for merge animation
+    await sleep(400);
+
+    // Remove both chips
+    removeCanvasChip(chipA.id);
+    removeCanvasChip(chipB.id);
+
+    try {
+        const result = await callClaude(chipA.name, chipB.name);
+        comboCount++;
+
+        // Remove spinner
+        spinner.remove();
+
+        const isNew = !discovered.some(
+            (d) => d.name.toLowerCase() === result.name.toLowerCase()
+        );
+
+        if (isNew) {
+            discovered.push({ name: result.name, emoji: result.emoji });
+        }
+
+        // Spawn result chip at midpoint with animation
+        spawnCanvasChip(result.name, result.emoji, midX, midY, true);
+        playSound(isNew ? "discover" : "existing");
+
+        updateStats();
+        renderSidebar();
+
+        // Scroll sidebar if new
+        if (isNew) {
+            const sidebarItems = document.getElementById("sidebar-items");
+            setTimeout(() => {
+                sidebarItems.scrollTop = sidebarItems.scrollHeight;
+                const chips = sidebarItems.querySelectorAll(".sidebar-chip");
+                const last = chips[chips.length - 1];
+                if (last) last.classList.add("new-discovery");
+            }, 50);
+        }
+
+        // Check daily goal
+        if (
+            !goalReached &&
+            result.name.toLowerCase() === dailyGoal.name.toLowerCase()
+        ) {
+            goalReached = true;
+            const streak = goalsCompleted + 1;
+            setTimeout(() => {
+                playSound("goal");
+                document.getElementById("goal-msg").textContent =
+                    `You discovered ${result.emoji} ${result.name}!`;
+                document.getElementById("goal-streak").textContent =
+                    streak > 1 ? `🔥 ${streak} goals completed this session!` : "";
+                document.getElementById("goal-overlay").classList.add("show");
+            }, 600);
+        }
+    } catch (err) {
+        spinner.remove();
+        // Re-spawn the originals so nothing is lost
+        spawnCanvasChip(chipA.name, chipA.emoji, midX - 50, midY, true);
+        spawnCanvasChip(chipB.name, chipB.emoji, midX + 50, midY, true);
+        playSound("error");
+        showToast(err.message || "Something went wrong. Check your API key.");
+    }
+
+    isCombining = false;
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ═════════════════════════════════════════
+//  TOAST & OVERLAY
+// ═════════════════════════════════════════
+function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function closeGoalOverlay() {
+    document.getElementById("goal-overlay").classList.remove("show");
+    advanceToNextGoal();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COMBINE API CALL (via server-side proxy)
+//
+//  Calls /api/combine which holds the API key server-side.
+//  No secrets are exposed in the browser.
+// ═══════════════════════════════════════════════════════════
+
+async function callClaude(element1, element2) {
+    const response = await fetch("/api/combine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ element1, element2 }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || `API error ${response.status}`);
+    }
+
+    if (!data.name || !data.emoji) {
+        throw new Error("Invalid response from server.");
+    }
+
+    return { name: data.name, emoji: data.emoji };
+}
+
+// ═════════════════════════════════════════
+//  SOUND EFFECTS (Web Audio API — no files)
+// ═════════════════════════════════════════
+let audioCtx = null;
+
+function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+}
+
+function playSound(type) {
+    try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === "drop") {
+            // Soft plop — placing element on canvas
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+
+        if (type === "merge") {
+            // Whoosh — two elements merging
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(600, now + 0.25);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+
+        if (type === "discover") {
+            // Sparkle chime — new element discovered
+            [0, 0.1, 0.2].forEach((delay, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = "sine";
+                osc.frequency.setValueAtTime([523, 659, 784][i], now + delay);
+                gain.gain.setValueAtTime(0.12, now + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.25);
+                osc.start(now + delay);
+                osc.stop(now + delay + 0.25);
+            });
+        }
+
+        if (type === "existing") {
+            // Dull thud — already discovered
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(120, now + 0.15);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        }
+
+        if (type === "goal") {
+            // Fanfare — goal complete!
+            const notes = [523, 659, 784, 1047];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                gain.gain.setValueAtTime(0.15, now + i * 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
+                osc.start(now + i * 0.12);
+                osc.stop(now + i * 0.12 + 0.4);
+            });
+        }
+
+        if (type === "error") {
+            // Buzz — error
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(150, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        }
+
+        if (type === "clear") {
+            // Sweep down — canvas cleared
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.3);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        }
+    } catch (e) {
+        // Audio not available — silently ignore
+    }
+}
+
+// ── Boot ──
+init();
+</script>
+
+</body>
+</html>

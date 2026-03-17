@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Clue Craft — AI Crossword</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <header class="header">
+        <div class="header-inner">
+            <a class="logo" id="home-link" href="#">✏️ Clue Craft</a>
+            <nav class="header-nav">
+                <button class="nav-btn" id="btn-daily" data-mode="daily">Daily</button>
+                <button class="nav-btn active" id="btn-custom" data-mode="custom">Custom</button>
+                <button class="nav-btn icon-btn" id="btn-stats" title="Stats">📊</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ── Topic Input ────────────────────────────────────────────────────── -->
+    <section id="section-topic" class="section">
+        <div class="topic-container">
+
+            <div class="topic-header">
+                <h2 id="topic-heading">Create a Puzzle</h2>
+                <p id="topic-subheading">Enter any topic and get a custom crossword in seconds</p>
+            </div>
+
+            <div class="input-row" id="topic-input-row">
+                <input
+                    type="text"
+                    id="topic-input"
+                    class="topic-input"
+                    placeholder="e.g. Harry Potter, NBA Basketball..."
+                    maxlength="100"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <button class="btn btn-primary" id="btn-generate">Generate</button>
+            </div>
+
+            <div class="difficulty-row" id="difficulty-row">
+                <span class="diff-label">Difficulty</span>
+                <div class="diff-group">
+                    <button class="diff-btn" data-difficulty="easy">Easy</button>
+                    <button class="diff-btn active" data-difficulty="medium">Medium</button>
+                    <button class="diff-btn" data-difficulty="hard">Hard</button>
+                </div>
+            </div>
+
+            <div class="chip-row" id="chip-row">
+                <button class="chip" data-topic="The Solar System">🌍 Solar System</button>
+                <button class="chip" data-topic="Harry Potter">⚡ Harry Potter</button>
+                <button class="chip" data-topic="NBA Basketball">🏀 NBA</button>
+                <button class="chip" data-topic="Classic Rock Music">🎸 Classic Rock</button>
+                <button class="chip" data-topic="Greek Mythology">🏛️ Greek Myths</button>
+                <button class="chip" data-topic="World War II">✈️ WWII</button>
+                <button class="chip" data-topic="Taylor Swift">🎤 Taylor Swift</button>
+                <button class="chip" data-topic="Cooking and Food">🍳 Food</button>
+                <button class="chip" data-topic="Marvel Superheroes">🦸 Marvel</button>
+                <button class="chip" data-topic="Chess">♟️ Chess</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ── Loading ────────────────────────────────────────────────────────── -->
+    <section id="section-loading" class="section hidden">
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p class="loading-text">Crafting your puzzle<span class="loading-dots">...</span></p>
+            <p class="loading-sub" id="loading-sub">Asking Claude to design the crossword</p>
+        </div>
+    </section>
+
+    <!-- ── Game ──────────────────────────────────────────────────────────── -->
+    <section id="section-game" class="section hidden">
+
+        <!-- Puzzle info bar -->
+        <div class="puzzle-bar">
+            <div class="puzzle-info">
+                <span class="puzzle-topic" id="puzzle-topic"></span>
+                <span class="puzzle-badge" id="puzzle-badge"></span>
+            </div>
+            <div class="puzzle-controls">
+                <span class="timer" id="timer">0:00</span>
+                <button class="btn btn-sm btn-ghost" id="btn-new-puzzle">New</button>
+            </div>
+        </div>
+
+        <!-- Main layout: grid + clues -->
+        <div class="game-layout">
+
+            <div class="grid-area">
+                <div class="crossword-grid" id="crossword-grid"></div>
+
+                <div class="action-row">
+                    <button class="btn btn-sm btn-secondary" id="btn-check">Check</button>
+                    <button class="btn btn-sm btn-hint" id="btn-hint-letter">Letter</button>
+                    <button class="btn btn-sm btn-hint" id="btn-hint-word">Word</button>
+                    <button class="btn btn-sm btn-ghost" id="btn-reveal">Reveal All</button>
+                    <button class="btn btn-sm btn-ghost" id="btn-clear">Clear</button>
+                </div>
+            </div>
+
+            <div class="clue-panels">
+                <div class="clue-panel">
+                    <h3 class="clue-panel-title">Across</h3>
+                    <ol class="clue-list" id="clues-across"></ol>
+                </div>
+                <div class="clue-panel">
+                    <h3 class="clue-panel-title">Down</h3>
+                    <ol class="clue-list" id="clues-down"></ol>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Mobile keyboard (shown only on touch devices via JS) -->
+        <div class="mobile-keyboard hidden" id="mobile-keyboard">
+            <div class="kb-row">
+                <button class="key" data-key="Q">Q</button>
+                <button class="key" data-key="W">W</button>
+                <button class="key" data-key="E">E</button>
+                <button class="key" data-key="R">R</button>
+                <button class="key" data-key="T">T</button>
+                <button class="key" data-key="Y">Y</button>
+                <button class="key" data-key="U">U</button>
+                <button class="key" data-key="I">I</button>
+                <button class="key" data-key="O">O</button>
+                <button class="key" data-key="P">P</button>
+            </div>
+            <div class="kb-row">
+                <button class="key" data-key="A">A</button>
+                <button class="key" data-key="S">S</button>
+                <button class="key" data-key="D">D</button>
+                <button class="key" data-key="F">F</button>
+                <button class="key" data-key="G">G</button>
+                <button class="key" data-key="H">H</button>
+                <button class="key" data-key="J">J</button>
+                <button class="key" data-key="K">K</button>
+                <button class="key" data-key="L">L</button>
+            </div>
+            <div class="kb-row">
+                <button class="key key-action" data-key="TOGGLE">↔</button>
+                <button class="key" data-key="Z">Z</button>
+                <button class="key" data-key="X">X</button>
+                <button class="key" data-key="C">C</button>
+                <button class="key" data-key="V">V</button>
+                <button class="key" data-key="B">B</button>
+                <button class="key" data-key="N">N</button>
+                <button class="key" data-key="M">M</button>
+                <button class="key key-action" data-key="BACK">⌫</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ── Win Modal ─────────────────────────────────────────────────────── -->
+    <div class="modal-overlay hidden" id="modal-win">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2 class="modal-title">Puzzle Complete!</h2>
+            <div class="win-stats">
+                <div class="win-stat">
+                    <span class="win-val" id="win-time">—</span>
+                    <span class="win-lbl">Time</span>
+                </div>
+                <div class="win-stat">
+                    <span class="win-val" id="win-hints">0</span>
+                    <span class="win-lbl">Hints</span>
+                </div>
+                <div class="win-stat">
+                    <span class="win-val" id="win-words">0</span>
+                    <span class="win-lbl">Words</span>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="btn-share">📋 Copy Result</button>
+            <button class="btn btn-secondary btn-full" id="btn-play-again">Play Again</button>
+        </div>
+    </div>
+
+    <!-- ── Stats Modal ───────────────────────────────────────────────────── -->
+    <div class="modal-overlay hidden" id="modal-stats">
+        <div class="modal">
+            <h2 class="modal-title">Your Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-val" id="stat-wins">0</span>
+                    <span class="stat-lbl">Wins</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-val" id="stat-streak">0</span>
+                    <span class="stat-lbl">Streak</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-val" id="stat-best">0</span>
+                    <span class="stat-lbl">Best</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-val" id="stat-avg-time">—</span>
+                    <span class="stat-lbl">Avg Time</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full" id="btn-close-stats">Close</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- Capture input: sits off-screen, catches keyboard events on desktop -->
+    <input
+        type="text"
+        id="capture-input"
+        class="capture-input"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        tabindex="-1"
+    >
+
+    <script src="js/storage.js"></script>
+    <script src="js/validator.js"></script>
+    <script src="js/placer.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/game.js"></script>
+
+</body>
+</html>
