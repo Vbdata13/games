@@ -300,6 +300,7 @@
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
         }
 
+        .canvas-chip.selected { outline: 3px solid #111; outline-offset: 2px; }
         .canvas-chip.dragging {
             cursor: grabbing;
             z-index: 1000 !important;
@@ -616,7 +617,7 @@
     <div class="canvas" id="canvas">
         <div class="canvas-hint" id="canvas-hint">
             Drag elements from the sidebar onto the canvas<br><br>
-            Drop one element onto another to combine
+            Drop one element onto another to combine<br>Or tap two elements on the canvas
         </div>
     </div>
 
@@ -662,6 +663,7 @@ let isCombining = false;
 
 // Drag state — canvas chips
 let dragChip = null;
+let selectedChip = null;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 let currentOverlapTarget = null;
@@ -782,6 +784,11 @@ function renderSidebar() {
             startSidebarDrag(el, touchToMouseCoords(touch));
         }, { passive: false });
 
+        chip.addEventListener("dblclick", () => {
+            const canvas = document.getElementById("canvas");
+            const r = canvas.getBoundingClientRect();
+            spawnCanvasChip(el.name, el.emoji, r.width/2 + (Math.random()*80-40), r.height/2 + (Math.random()*80-40), true);
+        });
         container.appendChild(chip);
     });
 }
@@ -856,6 +863,24 @@ function spawnCanvasChip(name, emoji, x, y, animate = false) {
         const touch = e.touches[0];
         onChipMouseDown(touchToMouseCoords(touch), id);
     }, { passive: false });
+
+    el.addEventListener("click", () => {
+        if (isCombining) return;
+        const chip = getChipById(id);
+        if (!chip) return;
+        if (selectedChip && selectedChip.id !== id) {
+            const first = selectedChip;
+            selectedChip.el.classList.remove("selected");
+            selectedChip = null;
+            triggerCombine(first, chip);
+        } else if (selectedChip && selectedChip.id === id) {
+            el.classList.remove("selected");
+            selectedChip = null;
+        } else {
+            selectedChip = chip;
+            el.classList.add("selected");
+        }
+    });
 
     // Double-click → remove from canvas
     el.addEventListener("dblclick", (e) => {
