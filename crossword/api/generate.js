@@ -163,7 +163,7 @@ module.exports = async (req, res) => {
 
     async function callClaude() {
         const message = await client.messages.create({
-            model: 'claude-sonnet-4-5-20250929', // 4-6 alias ignores JSON instructions
+            model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5',
             max_tokens: 1024,
             system: 'You are a crossword word list generator. Respond with ONLY a valid JSON object. Start with { and end with }. No markdown, no explanation.',
             messages: [{ role: 'user', content: buildPrompt(sanitizedTopic, safeDifficulty, config) }]
@@ -190,6 +190,6 @@ module.exports = async (req, res) => {
         if (err instanceof SyntaxError) {
             return res.status(500).json({ error: 'AI returned unparseable data. Please try again.' });
         }
-        return res.status(500).json({ error: err.message || 'Failed to generate puzzle. Please try again.' });
+        return res.status(500).json({ error: 'Failed to generate puzzle. Please try again.' });
     }
 };

@@ -7,7 +7,9 @@
 
 // In-memory rate limit store (resets when the serverless function cold-starts,
 // but that's fine — it still blocks rapid-fire abuse within a warm instance)
-const ipRequestLog = {}; // { ip: [timestamp, timestamp, ...] }
+const ipRequestLog = {};
+const comboCache = new Map();
+const COMMON_COMBOS = {"fire+water":{name:"Steam",emoji:"♨️"},"earth+water":{name:"Mud",emoji:"🟤"},"air+fire":{name:"Smoke",emoji:"💨"},"earth+fire":{name:"Lava",emoji:"🌋"},"air+water":{name:"Rain",emoji:"🌧️"}}; // { ip: [timestamp, timestamp, ...] }
 let globalDailyCount = 0;
 let globalDayKey = "";
 
@@ -136,6 +138,9 @@ module.exports = async function handler(req, res) {
         if (!clean1 || !clean2) {
             return res.status(400).json({ error: "Invalid element names." });
         }
+        const cacheKey = [clean1.toLowerCase(), clean2.toLowerCase()].sort().join("+");
+        if (COMMON_COMBOS[cacheKey]) return res.status(200).json(COMMON_COMBOS[cacheKey]);
+        if (comboCache.has(cacheKey)) return res.status(200).json(comboCache.get(cacheKey));
 
         const systemPrompt = `You are the engine for an alchemy combination game (like "Infinite Craft").
 The player combines two elements to discover a new one.
@@ -161,7 +166,7 @@ Steam=♨️, Lava=🌋, Storm=⛈️, Mud=🟤, Dust=💨, Ice=🧊, Lightning=
                 "anthropic-version": "2023-06-01",
             },
             body: JSON.stringify({
-                model: "claude-sonnet-4-20250514",
+                model: process.env.CLAUDE_MODEL || "claude-haiku-5-5",
                 max_tokens: 100,
                 system: systemPrompt,
                 messages: [{ role: "user", content: `Combine: ${clean1} + ${clean2}` }],
@@ -171,7 +176,7 @@ Steam=♨️, Lava=🌋, Storm=⛈️, Mud=🟤, Dust=💨, Ice=🧊, Lightning=
         if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
             return res.status(response.status).json({
-                error: errData?.error?.message || `Anthropic API error ${response.status}`,
+                error: "The alchemy engine is busy. Please try again in a moment.",
             });
         }
 
@@ -190,11 +195,10 @@ Steam=♨️, Lava=🌋, Storm=⛈️, Mud=🟤, Dust=💨, Ice=🧊, Lightning=
             return res.status(500).json({ error: "Invalid response format from Claude." });
         }
 
-        return res.status(200).json({
-            name: result.name.trim(),
-            emoji: result.emoji.trim(),
-        });
+        const out = { name: result.name.trim(), emoji: result.emoji.trim() };
+        comboCache.set(cacheKey, out);
+        return res.status(200).json(out);
     } catch (err) {
-        return res.status(500).json({ error: err.message || "Internal server error" });
+        return res.status(500).json({ error: "Something went wrong combining those. Please try again." });
     }
 }
